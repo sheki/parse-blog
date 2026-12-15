@@ -1,12 +1,17 @@
 baseurl = "https://sheki.in/"
 staticDir = ["static"]
-languageCode = "en-us"
+locale = "en-US"
 title = "shekispeaks"
 publishDir = "public"
 theme = "etch"
 
 [params]
   mainSections = ["post"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
 
 [menu]
   [[menu.main]]
