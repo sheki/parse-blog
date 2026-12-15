@@ -4,6 +4,24 @@ languageCode = "en-us"
 title = "shekispeaks"
 publishDir = "public"
 theme = "etch"
-[params]
-  mainSections = ['post']
 
+[params]
+  mainSections = ["post"]
+
+[menu]
+  [[menu.main]]
+    name = "Posts"
+    url = "/"
+    weight = 1
+  [[menu.main]]
+    name = "Notes"
+    url = "/note/"
+    weight = 2
+  [[menu.main]]
+    name = "About"
+    url = "/about/"
+    weight = 3
+  [[menu.main]]
+    name = "Talks"
+    url = "/talks/"
+    weight = 4

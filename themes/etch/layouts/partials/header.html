@@ -1,6 +1,7 @@
 <header id="banner">
-    <h2><a href="{{ .Site.BaseURL }}">{{ .Site.Title }}</a></h2>
-    <nav>
+    <h2 class="site-title"><a href="{{ "/" | relURL }}">{{ .Site.Title }}</a></h2>
+    {{- if .Site.Menus.main }}
+    <nav aria-label="Primary">
         <ul>
             {{ range .Site.Menus.main.ByWeight -}}
             <li>
@@ -9,4 +10,5 @@
             {{- end }}
         </ul>
     </nav>
+    {{- end }}
 </header>

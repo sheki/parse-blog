@@ -1,0 +1,7 @@
+{{- $user := .Get "user" -}}
+{{- $id := .Get "id" -}}
+{{- if and $user $id -}}
+<blockquote class="tweet-link">
+  <p><a href="https://x.com/{{ $user }}/status/{{ $id }}" rel="noopener noreferrer">View post by @{{ $user }} on X ↗</a></p>
+</blockquote>
+{{- end -}}

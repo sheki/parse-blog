@@ -1,6 +1,8 @@
 <li>
-    <a href="{{ .Permalink }}">
-        {{ .Title }}
-        <small><time>{{ .Date | time.Format (i18n "posts.date") }}</time></small>
+    <a href="{{ .RelPermalink }}">
+        <span class="post-title">{{ .Title }}</span>
+        {{- if not .Date.IsZero }}
+        <time class="post-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format (i18n "posts.date") }}</time>
+        {{- end }}
     </a>
 </li>

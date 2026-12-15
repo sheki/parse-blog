@@ -1,6 +1,6 @@
 {{ define "main" }}
-<h3>{{ .Title }}</h3>
-<ul id="posts">
+<h3 class="section-heading">{{ .Title }}</h3>
+<ul id="posts" class="entry-list">
 {{- range .Pages }}
     {{ .Render "li" }}
 {{- end }}

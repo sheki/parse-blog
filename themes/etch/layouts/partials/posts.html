@@ -1,5 +1,5 @@
-<h3>{{ i18n "posts.title" }}</h3>
-<ul id="posts">
+<h3 class="section-heading">{{ i18n "posts.title" }}</h3>
+<ul id="posts" class="entry-list">
 {{- range where site.RegularPages "Type" "in" site.Params.mainSections }}
     {{ .Render "li" }}
 {{- end }}

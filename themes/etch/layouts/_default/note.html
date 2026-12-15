@@ -1,8 +1,8 @@
 {{ define "main" }}
 {{ .Content }}
-<h3>Notes</h3>
-<ul id="notes">
-{{- range where site.AllPages "Type" "in" "note" }}
+<h3 class="section-heading">Notes</h3>
+<ul id="notes" class="entry-list">
+{{- range where site.RegularPages "Section" "note" }}
     {{ .Render "li" }}
 {{- end }}
 </ul>
