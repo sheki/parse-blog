@@ -1,24 +1,54 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Check, RotateCcw, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { calendarDay, dayIndex, DONE_COOKIE, nextMidnight, readCookie, readStart, START_COOKIE, writeCookie } from "@/lib/feelGood";
+import { TuftePage } from "@/components/TufteShell";
+import {
+  calendarDay,
+  dayIndex,
+  DONE_COOKIE,
+  nextMidnight,
+  readCookie,
+  readStart,
+  START_COOKIE,
+  writeCookie,
+} from "@/lib/feelGood";
 import "@/pages/FeelGoodApp.css";
 
-const sources = import.meta.glob("../../../feel-good/day-*.md", { query: "?raw", import: "default", eager: true });
-const prompts = Object.entries(sources).sort(([a], [b]) => a.localeCompare(b)).map(([, source]) => {
-  const blocks = (source as string).trim().split(/\n\s*\n/).slice(1);
-  return { title: blocks.find((block) => block.startsWith("## "))?.slice(3) ?? "", blocks };
+const sources = import.meta.glob("../../../feel-good/day-*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
 });
+const prompts = Object.entries(sources)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, source]) => {
+    const blocks = (source as string).trim().split(/\n\s*\n/).slice(1);
+    return {
+      title: blocks.find((block) => block.startsWith("## "))?.slice(3) ?? "",
+      blocks,
+    };
+  });
 
 function Message({ blocks }: { blocks: string[] }) {
-  return <div className="feel-message">{blocks.map((block, index) => {
-    if (block.startsWith("## ")) return <h2 key={index}>{block.slice(3)}</h2>;
-    if (block.startsWith("- ")) return <ul key={index}><li>{block.slice(2)}</li></ul>;
-    const numbered = block.match(/^(\d+)\. (.*)$/s);
-    if (numbered) return <ol key={index} start={Number(numbered[1])}><li>{numbered[2]}</li></ol>;
-    return <p key={index}>{block}</p>;
-  })}</div>;
+  return (
+    <div className="feel-message">
+      {blocks.map((block, index) => {
+        if (block.startsWith("## ")) return <h2 key={index}>{block.slice(3)}</h2>;
+        if (block.startsWith("- "))
+          return (
+            <ul key={index}>
+              <li>{block.slice(2)}</li>
+            </ul>
+          );
+        const numbered = block.match(/^(\d+)\. (.*)$/s);
+        if (numbered)
+          return (
+            <ol key={index} start={Number(numbered[1])}>
+              <li>{numbered[2]}</li>
+            </ol>
+          );
+        return <p key={index}>{block}</p>;
+      })}
+    </div>
+  );
 }
 
 export default function FeelGoodApp() {
@@ -31,7 +61,17 @@ export default function FeelGoodApp() {
   const selected = browsing ?? current;
 
   useEffect(() => {
-    setCookieError(!writeCookie(START_COOKIE, String(start), new Date(Date.now() + 365 * 86_400_000)));
+    const previousTitle = document.title;
+    document.title = "Feel Good · 21-Day Cycle";
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
+  useEffect(() => {
+    setCookieError(
+      !writeCookie(START_COOKIE, String(start), new Date(Date.now() + 365 * 86_400_000)),
+    );
   }, [start]);
 
   useEffect(() => {
@@ -66,7 +106,9 @@ export default function FeelGoodApp() {
   const restart = () => {
     const now = new Date();
     const reset = calendarDay(now);
-    setCookieError(!writeCookie(START_COOKIE, String(reset), new Date(now.getTime() + 365 * 86_400_000)));
+    setCookieError(
+      !writeCookie(START_COOKIE, String(reset), new Date(now.getTime() + 365 * 86_400_000)),
+    );
     writeCookie(DONE_COOKIE, "", new Date(0));
     setStart(reset);
     setToday(reset);
@@ -74,41 +116,146 @@ export default function FeelGoodApp() {
     setBrowsing(null);
   };
 
-  return <main className="feel-app">
-    <div className="feel-shell">
-      <nav className="feel-nav" aria-label="App navigation">
-        <Link to="/"><ArrowLeft size={16} /> All apps</Link>
-        <Button variant="ghost" onClick={restart}><RotateCcw size={15} className="mr-2" /> Restart from Day 1</Button>
-      </nav>
-      <header className="feel-header">
-        <span className="feel-sun"><Sun size={30} strokeWidth={1.4} /></span>
-        <p className="feel-eyebrow">A LITTLE KINDNESS, EVERY DAY</p>
-        <h1>Feel good about yourself.</h1>
-        <p>21 gentle reminders. A few quiet minutes. Room to grow.</p>
-      </header>
-      {cookieError && <p role="alert" className="feel-warning">Cookies are unavailable. Your progress may not be saved when you leave.</p>}
-      <div className="feel-layout">
-        <article className="feel-card" aria-label={`Day ${selected + 1} prompt`}>
-          <div className="feel-card-top"><span>DAY {String(selected + 1).padStart(2, "0")} / 21</span><span>{selected === current ? "Today’s practice" : "From the collection"}</span></div>
+  return (
+    <TuftePage
+      plate={`Plate II · Day ${String(current + 1).padStart(2, "0")} of 21`}
+      title="Feel Good"
+      subtitle="Twenty-one daily practices for quiet self-regard. One reading per calendar day, advancing at local midnight."
+      topRight={
+        <button type="button" className="vdqi-btn vdqi-btn-subtle" onClick={restart}>
+          Restart at Day 1
+        </button>
+      }
+      colophon={
+        <>
+          <span>Progress stored locally via browser cookies · Daily completion resets at 00:00 local time.</span>
+          <span className="vdqi-mono">
+            Cycle position {current + 1}/21 ({Math.round(((current + 1) / 21) * 100)}%)
+          </span>
+        </>
+      }
+    >
+      {cookieError && (
+        <p role="alert" className="feel-warning">
+          Cookies are unavailable. Your progress may not persist after you leave this page.
+        </p>
+      )}
+
+      {/* 21-Day Linear Cycle Rug */}
+      <div className="feel-rug" aria-hidden="true">
+        {prompts.map((_, i) => (
+          <span
+            key={i}
+            className={
+              i === current
+                ? done
+                  ? "feel-rug-done"
+                  : "feel-rug-today"
+                : i < current
+                  ? "feel-rug-past"
+                  : "feel-rug-future"
+            }
+          />
+        ))}
+      </div>
+
+      <div className="vdqi-grid">
+        <article className="feel-reading" aria-label={`Day ${selected + 1} prompt`}>
+          <div className="feel-reading-meta">
+            <span className="vdqi-mono">
+              DAY {String(selected + 1).padStart(2, "0")} / 21
+            </span>
+            <span className="italic">
+              {selected === current ? "Today’s practice" : "Reading from archive"}
+            </span>
+          </div>
+
           <Message blocks={prompts[selected].blocks} />
-          <footer className="feel-card-footer">
-            {selected === current ? <>
-              <p>Carry this thought with you. Tonight, take a moment to notice how it shaped your day.</p>
-              <Button className="feel-complete" onClick={complete} disabled={done}>{done && <Check size={17} className="mr-2" />}{done ? "A little good, taken in" : "I’ve taken a moment today"}</Button>
-              <p className="feel-status" role="status">{done ? "You’re done for today. Come back tomorrow." : "No rush. This moment is yours."}</p>
-            </> : <Button variant="outline" onClick={() => setBrowsing(null)}>Back to today’s practice</Button>}
+
+          <footer className="feel-reading-footer">
+            {selected === current ? (
+              <>
+                <p className="feel-prompt-note">
+                  Carry this thought with you. Tonight, take a moment to notice how it shaped your
+                  day.
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    className={`vdqi-btn ${done ? "feel-btn-done" : "vdqi-btn-primary"}`}
+                    onClick={complete}
+                    disabled={done}
+                  >
+                    {done ? "✓ Taken in today" : "Mark today’s moment complete"}
+                  </button>
+                  <span className="feel-status" role="status">
+                    {done
+                      ? "Done for today. Next reading unlocks at midnight."
+                      : "No rush. This moment is yours."}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="vdqi-btn"
+                onClick={() => setBrowsing(null)}
+              >
+                Return to Day {current + 1} (today)
+              </button>
+            )}
           </footer>
         </article>
-        <aside className="feel-collection">
-          <p className="feel-eyebrow">YOUR 21-DAY JOURNEY</p>
-          <h2>One day at a time.</h2>
-          <p>A new practice at 12:00 am in your local time. After Day 21, begin again.</p>
-          <div className="feel-days" aria-label="Browse all daily messages">{prompts.map((prompt, index) => <button key={index} onClick={() => setBrowsing(index)} aria-label={`Day ${index + 1}: ${prompt.title}`} aria-pressed={selected === index} className={selected === index ? "selected" : ""}>{index + 1}{index === current && <span className="feel-dot" />}</button>)}</div>
-          <p className="feel-note">Explore any day without changing your progress. The dot marks today.</p>
-          <div className="feel-aside-note">You don’t have to become someone else to be worth caring for.</div>
+
+        <aside className="vdqi-sidenote">
+          <p className="vdqi-kicker">Three-Week Cycle Matrix</p>
+          <p style={{ marginTop: 0 }}>
+            Select any day to read ahead or revisit without altering your position. The underlined
+            cell marks today.
+          </p>
+
+          <div className="feel-matrix" role="group" aria-label="Browse all 21 daily messages">
+            {[0, 1, 2].map((week) => (
+              <div key={week} className="feel-matrix-row">
+                <span className="vdqi-mono feel-week-label">W{week + 1}</span>
+                {prompts.slice(week * 7, week * 7 + 7).map((prompt, offset) => {
+                  const index = week * 7 + offset;
+                  const isToday = index === current;
+                  const isSelected = index === selected;
+                  const isPast = index < current;
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setBrowsing(index)}
+                      aria-label={`Day ${index + 1}: ${prompt.title}`}
+                      aria-pressed={isSelected}
+                      className={`feel-day-cell ${isSelected ? "is-selected" : ""} ${isToday ? "is-today" : ""} ${isPast ? "is-past" : ""}`}
+                    >
+                      {index + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+
+          <p className="feel-matrix-legend">
+            <span>
+              <i className="legend-mark legend-today" /> Today{done ? " (completed)" : ""}
+            </span>
+            <span>
+              <i className="legend-mark legend-selected" /> Viewing
+            </span>
+          </p>
+
+          <hr className="vdqi-rule" />
+
+          <blockquote className="feel-epigraph">
+            “You don’t have to become someone else to be worth caring for.”
+          </blockquote>
         </aside>
       </div>
-      <p className="feel-bottom">Saved in this browser with cookies. Daily completion resets at midnight.</p>
-    </div>
-  </main>;
+    </TuftePage>
+  );
 }

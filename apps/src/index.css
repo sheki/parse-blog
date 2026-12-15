@@ -1,6 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap')
-layer(base);
-
 @import 'tailwindcss';
 
 @plugin 'tailwindcss-animate';
@@ -46,155 +43,411 @@ layer(base);
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
-  --color-sidebar: hsl(var(--sidebar-background));
-  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
-  --color-sidebar-primary: hsl(var(--sidebar-primary));
-  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
-  --color-sidebar-accent: hsl(var(--sidebar-accent));
-  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --color-sidebar-border: hsl(var(--sidebar-border));
-  --color-sidebar-ring: hsl(var(--sidebar-ring));
-
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
-
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-sm: calc(var(--radius) - 2px);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--vdqi-rule);
   }
 }
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
-
+/*
+ * Visual Display of Quantitative Information (Tufte) Design System
+ * Paper, ink, hairline rules, tabular numerals, high data-ink ratio.
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --vdqi-paper: #fffff8;
+    --vdqi-surface: #f7f5ec;
+    --vdqi-surface-hover: #efece0;
+    --vdqi-ink: #111111;
+    --vdqi-ink-2: #44423c;
+    --vdqi-muted: #706c62;
+    --vdqi-rule: #d6d1c4;
+    --vdqi-rule-faint: #e8e4d8;
+    --vdqi-red: #9e2a2b;
+    --vdqi-blue: #264d73;
+    --vdqi-green: #2c5e44;
+    --vdqi-ochre: #8f621f;
+    --vdqi-violet: #5a4678;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --font-serif: 'EB Garamond', 'ETBook', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    /* Map shadcn tokens to the same paper-and-ink palette */
+    --background: 60 100% 98.6%;
+    --foreground: 0 0% 6.7%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --card: 60 100% 98.6%;
+    --card-foreground: 0 0% 6.7%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --popover: 60 100% 98.6%;
+    --popover-foreground: 0 0% 6.7%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --primary: 0 0% 6.7%;
+    --primary-foreground: 60 100% 98.6%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --secondary: 49 33% 95%;
+    --secondary-foreground: 0 0% 6.7%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --muted: 49 33% 95%;
+    --muted-foreground: 43 7% 41%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --accent: 49 33% 95%;
+    --accent-foreground: 0 0% 6.7%;
 
-    --radius: 0.5rem;
+    --destructive: 359 58% 39%;
+    --destructive-foreground: 60 100% 98.6%;
 
-    --sidebar-background: 0 0% 98%;
+    --border: 43 18% 80%;
+    --input: 43 18% 80%;
+    --ring: 0 0% 6.7%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --radius: 2px;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
+  html {
+    background-color: var(--vdqi-paper);
+    color: var(--vdqi-ink);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Onest', sans-serif;
+    background-color: var(--vdqi-paper);
+    color: var(--vdqi-ink);
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--vdqi-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Shared Tufte / VDQI Editorial Primitives */
+.vdqi-page {
+  min-height: 100svh;
+  background: var(--vdqi-paper);
+  color: var(--vdqi-ink);
+  padding: 0 24px 64px;
+}
+
+.vdqi-container {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.vdqi-container-wide {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.vdqi-topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 12px;
+  border-bottom: 1px solid var(--vdqi-rule);
+  font-size: 0.95rem;
+  color: var(--vdqi-ink-2);
+}
+
+.vdqi-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vdqi-ink-2);
+  transition: color 120ms ease;
+}
+
+.vdqi-back:hover {
+  color: var(--vdqi-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vdqi-topbar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.vdqi-plate-label {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  color: var(--vdqi-muted);
+  font-size: 0.92rem;
+}
+
+.vdqi-title-block {
+  padding: 32px 0 24px;
+  border-bottom: 1px solid var(--vdqi-rule);
+  margin-bottom: 28px;
+}
+
+.vdqi-title-block h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.2vw, 2.85rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--vdqi-ink);
+}
+
+.vdqi-subtitle {
+  margin: 10px 0 0;
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--vdqi-ink-2);
+  max-width: 62ch;
+}
+
+.vdqi-kicker {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  font-size: 0.92rem;
+  color: var(--vdqi-muted);
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.vdqi-section-head {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  color: var(--vdqi-ink);
+}
+
+.vdqi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(240px, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+
+.vdqi-sidenote {
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--vdqi-ink-2);
+}
+
+.vdqi-sidenote h3,
+.vdqi-sidenote h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--vdqi-ink);
+  margin: 0 0 6px;
+}
+
+.vdqi-rule {
+  border: 0;
+  border-top: 1px solid var(--vdqi-rule);
+  margin: 24px 0;
+}
+
+.vdqi-num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.vdqi-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85em;
+}
+
+/* Booktabs Table */
+.vdqi-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--vdqi-ink);
+  border-bottom: 1.5px solid var(--vdqi-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.vdqi-table thead th {
+  font-weight: 500;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.9rem;
+  color: var(--vdqi-ink-2);
+  text-align: left;
+  padding: 8px 10px 7px;
+  border-bottom: 1px solid var(--vdqi-ink);
+}
+
+.vdqi-table tbody td {
+  padding: 9px 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--vdqi-rule-faint);
+}
+
+.vdqi-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.vdqi-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Minimal hairline buttons */
+.vdqi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: 1px solid var(--vdqi-ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--vdqi-ink);
+  font-size: 0.98rem;
+  line-height: 1.25;
+  transition: background-color 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.vdqi-btn:hover:not(:disabled) {
+  background: var(--vdqi-surface-hover);
+}
+
+.vdqi-btn:disabled {
+  opacity: 0.42;
+}
+
+.vdqi-btn-primary {
+  background: var(--vdqi-ink);
+  color: var(--vdqi-paper);
+  border-color: var(--vdqi-ink);
+}
+
+.vdqi-btn-primary:hover:not(:disabled) {
+  background: #2b2a26;
+  border-color: #2b2a26;
+}
+
+.vdqi-btn-subtle {
+  border-color: var(--vdqi-rule);
+  color: var(--vdqi-ink-2);
+  padding: 4px 10px;
+  font-size: 0.9rem;
+}
+
+.vdqi-btn-subtle:hover:not(:disabled) {
+  border-color: var(--vdqi-ink);
+  color: var(--vdqi-ink);
+  background: var(--vdqi-surface);
+}
+
+.vdqi-btn-active {
+  background: var(--vdqi-ink);
+  color: var(--vdqi-paper);
+  border-color: var(--vdqi-ink);
+}
+
+.vdqi-btn-active:hover:not(:disabled) {
+  background: var(--vdqi-ink);
+  color: var(--vdqi-paper);
+}
+
+.vdqi-colophon {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 1px solid var(--vdqi-rule);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.88rem;
+  color: var(--vdqi-muted);
+}
+
+/* Key-value stat strip */
+.vdqi-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--vdqi-rule);
+  margin-bottom: 24px;
+}
+
+.vdqi-stat-label {
+  display: block;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  color: var(--vdqi-muted);
+  line-height: 1.2;
+}
+
+.vdqi-stat-value {
+  display: block;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--vdqi-ink);
+}
+
+.vdqi-input {
+  border: 1px solid var(--vdqi-rule);
+  border-radius: 2px;
+  background: var(--vdqi-paper);
+  padding: 6px 10px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--vdqi-ink);
+}
+
+.vdqi-input:focus {
+  outline: none;
+  border-color: var(--vdqi-ink);
+}
+
+@media (max-width: 860px) {
+  .vdqi-page {
+    padding: 0 16px 48px;
+  }
+  .vdqi-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .vdqi-title-block {
+    padding: 24px 0 18px;
   }
 }

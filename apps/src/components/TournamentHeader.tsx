@@ -1,24 +1,18 @@
-
-import { Coffee } from "lucide-react";
-
 interface TournamentHeaderProps {
   title?: string;
   subtitle?: string;
 }
 
-const TournamentHeader = ({ 
-  title = "Coffee Shop Championship", 
-  subtitle = "Vote for your favorite local coffee spots!" 
+const TournamentHeader = ({
+  title = "Coffee Shop Tournament",
+  subtitle = "Single-elimination pairwise comparison across local coffee spots.",
 }: TournamentHeaderProps) => {
   return (
-    <div className="text-center py-8 bg-white border border-stone-200 rounded-xl mb-8 shadow-xs">
-      <div className="flex justify-center mb-4">
-        <div className="bg-stone-100 p-3 rounded-full">
-          <Coffee className="w-8 h-8 text-stone-600" />
-        </div>
-      </div>
-      <h1 className="text-3xl md:text-4xl font-bold mb-2 text-stone-900">{title}</h1>
-      <p className="text-stone-600 text-lg">{subtitle}</p>
+    <div className="mb-6 pb-4" style={{ borderBottom: "1px solid var(--vdqi-rule)" }}>
+      <h2 className="text-[1.75rem] font-normal leading-tight m-0">{title}</h2>
+      <p className="italic mt-1 mb-0" style={{ color: "var(--vdqi-ink-2)" }}>
+        {subtitle}
+      </p>
     </div>
   );
 };

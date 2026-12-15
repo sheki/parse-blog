@@ -1,57 +1,109 @@
+import { useState } from "react";
 
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Coffee } from "lucide-react";
-
-interface CoffeeShop {
+export interface CoffeeShopItem {
   id: string;
   name: string;
   image: string;
-  votes?: number;
+  hoursNote?: string;
+  wins?: number;
 }
 
 interface CoffeeShopCardProps {
-  coffeeShop: CoffeeShop;
+  coffeeShop: CoffeeShopItem;
+  hotkey?: string;
   onVote?: () => void;
   isWinner?: boolean;
   showVoteButton?: boolean;
 }
 
-const CoffeeShopCard = ({ coffeeShop, onVote, isWinner, showVoteButton = true }: CoffeeShopCardProps) => {
+const CoffeeShopCard = ({
+  coffeeShop,
+  hotkey,
+  onVote,
+  isWinner,
+  showVoteButton = true,
+}: CoffeeShopCardProps) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
-    <Card className={`p-4 transition-all duration-300 hover:shadow-lg ${
-      isWinner ? 'ring-2 ring-stone-400 bg-stone-50' : 'hover:scale-105'
-    }`}>
-      <div className="space-y-3">
-        <div className="relative">
-          <img
-            src={coffeeShop.image}
-            alt={coffeeShop.name}
-            className="w-full h-32 object-cover rounded-md"
-          />
-          <div className="absolute top-2 right-2 bg-stone-600 text-white p-1 rounded-full">
-            <Coffee className="w-4 h-4" />
-          </div>
-        </div>
-        
-        <div className="text-center">
-          <h3 className="font-semibold text-lg text-stone-800">{coffeeShop.name}</h3>
-          {coffeeShop.votes !== undefined && (
-            <p className="text-sm text-stone-600">{coffeeShop.votes} votes</p>
+    <div
+      className="flex flex-col justify-between transition-colors"
+      style={{
+        borderTop: isWinner ? "2px solid var(--vdqi-red)" : "1.5px solid var(--vdqi-ink)",
+        borderBottom: "1px solid var(--vdqi-rule)",
+        padding: "16px 0 18px",
+      }}
+    >
+      <div>
+        <div className="flex items-baseline justify-between gap-2 mb-3">
+          {hotkey ? (
+            <span className="vdqi-mono text-[0.78rem]" style={{ color: "var(--vdqi-muted)" }}>
+              [{hotkey}]
+            </span>
+          ) : (
+            <span />
           )}
+          <span className="vdqi-mono text-[0.78rem]" style={{ color: "var(--vdqi-muted)" }}>
+            {coffeeShop.wins ? `${coffeeShop.wins}W` : "0W"}
+          </span>
         </div>
-        
-        {showVoteButton && onVote && (
-          <Button 
-            onClick={onVote}
-            className="w-full bg-stone-600 hover:bg-stone-700 text-white"
-            disabled={isWinner}
+
+        {!imgFailed ? (
+          <div className="mb-3 overflow-hidden" style={{ border: "1px solid var(--vdqi-rule)" }}>
+            <img
+              src={coffeeShop.image}
+              alt={coffeeShop.name}
+              onError={() => setImgFailed(true)}
+              className="w-full h-40 object-cover block"
+            />
+          </div>
+        ) : (
+          <div
+            className="mb-3 flex items-end justify-between px-3 py-4"
+            style={{
+              height: "92px",
+              background: "var(--vdqi-surface)",
+              borderBottom: "1px solid var(--vdqi-rule)",
+            }}
+            aria-hidden="true"
           >
-            {isWinner ? 'Winner!' : 'Vote'}
-          </Button>
+            <span
+              className="text-[2.1rem] leading-none italic"
+              style={{ color: "var(--vdqi-muted)", opacity: 0.55 }}
+            >
+              {coffeeShop.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join("")}
+            </span>
+            <span className="vdqi-mono text-[0.72rem]" style={{ color: "var(--vdqi-muted)" }}>
+              No. {coffeeShop.id.padStart(2, "0")}
+            </span>
+          </div>
+        )}
+
+        <h3 className="text-[1.4rem] leading-snug font-medium m-0">{coffeeShop.name}</h3>
+        {coffeeShop.hoursNote && (
+          <p className="text-[0.88rem] italic mt-1 mb-0" style={{ color: "var(--vdqi-muted)" }}>
+            {coffeeShop.hoursNote}
+          </p>
         )}
       </div>
-    </Card>
+
+      {showVoteButton && onVote && (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={onVote}
+            disabled={isWinner}
+            className="vdqi-btn w-full"
+          >
+            {isWinner ? "Selected" : `Select ${coffeeShop.name}`}
+          </button>
+        </div>
+      )}
+    </div>
   );
 };
 

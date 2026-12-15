@@ -1,16 +1,12 @@
-import { useState, useEffect } from "react";
-import TournamentHeader from "@/components/TournamentHeader";
+import { useCallback, useEffect, useState } from "react";
 import CoffeeShopCard from "@/components/CoffeeShopCard";
-import VotingAnimation from "@/components/animations/VotingAnimation";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { TuftePage } from "@/components/TufteShell";
 
 interface CoffeeShop {
   id: string;
   name: string;
   image: string;
+  hoursNote: string;
   eligibilityFilter?: (dateTime: Date) => boolean;
 }
 
@@ -18,285 +14,403 @@ interface Match {
   id: string;
   shop1: CoffeeShop;
   shop2: CoffeeShop;
-  winner?: CoffeeShop;
+}
+
+interface MatchRecord {
+  round: number;
+  winner: CoffeeShop;
+  loser: CoffeeShop;
+}
+
+const initialCoffeeShops: CoffeeShop[] = [
+  {
+    id: "1",
+    name: "Proyecto Diaz Coffee",
+    image: `${import.meta.env.BASE_URL}images/proyecto-diaz-coffee.jpg`,
+    hoursNote: "Mon–Sat, 08:00–15:00",
+    eligibilityFilter: (dateTime: Date) => {
+      const hour = dateTime.getHours();
+      const day = dateTime.getDay();
+      if (day === 0) return false;
+      return hour >= 8 && hour < 15;
+    },
+  },
+  {
+    id: "2",
+    name: "Mother Tongue Coffee",
+    image: `${import.meta.env.BASE_URL}images/mother-tongue-coffee.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "3",
+    name: "Crown Coffee",
+    image: `${import.meta.env.BASE_URL}images/crown-coffee.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "4",
+    name: "Timeless Coffee",
+    image: `${import.meta.env.BASE_URL}images/timeless-coffee.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "5",
+    name: "Bicycle Coffee",
+    image: `${import.meta.env.BASE_URL}images/bicycle-coffee.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "6",
+    name: "Pizzaiolo",
+    image: `${import.meta.env.BASE_URL}images/pizzaiolo.jpg`,
+    hoursNote: "Wed–Sun, 08:00–12:00",
+    eligibilityFilter: (dateTime: Date) => {
+      const hour = dateTime.getHours();
+      const day = dateTime.getDay();
+      if (day < 3) return false;
+      return hour >= 8 && hour < 12;
+    },
+  },
+  {
+    id: "7",
+    name: "Third Culture Berkeley",
+    image: `${import.meta.env.BASE_URL}images/third-culture-berkeley.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "8",
+    name: "Xochi the Dog Cafe",
+    image: `${import.meta.env.BASE_URL}images/xochi-dog-cafe.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "9",
+    name: "Starter Bakery",
+    image: `${import.meta.env.BASE_URL}images/starter-bakery.jpg`,
+    hoursNote: "Always eligible",
+  },
+  {
+    id: "10",
+    name: "Haddon Hill Cafe",
+    image: `${import.meta.env.BASE_URL}images/haddon-hill-cafe.jpg`,
+    hoursNote: "Always eligible",
+  },
+];
+
+function createNextMatch(shops: CoffeeShop[]): Match | null {
+  if (shops.length < 2) return null;
+  const copy = [...shops];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return {
+    id: `match-${Date.now()}-${Math.random()}`,
+    shop1: copy[0],
+    shop2: copy[1],
+  };
+}
+
+function initTournamentState(showAll: boolean) {
+  const now = new Date();
+  const eligible = showAll
+    ? initialCoffeeShops
+    : initialCoffeeShops.filter((shop) =>
+        shop.eligibilityFilter ? shop.eligibilityFilter(now) : true,
+      );
+  return {
+    eligible,
+    remaining: eligible,
+    champion: eligible.length === 1 ? eligible[0] : null,
+    match: createNextMatch(eligible),
+  };
 }
 
 const CoffeeApp = () => {
-  const [currentMatch, setCurrentMatch] = useState<Match | null>(null);
-  const [remainingShops, setRemainingShops] = useState<CoffeeShop[]>([]);
-  const [champion, setChampion] = useState<CoffeeShop | null>(null);
-  const [tournamentComplete, setTournamentComplete] = useState(false);
-  const [showAnimation, setShowAnimation] = useState(false);
-  const [selectedWinnerId, setSelectedWinnerId] = useState<string | null>(null);
+  const [includeClosed, setIncludeClosed] = useState(false);
+  const [initial] = useState(() => initTournamentState(false));
+  const [eligibleShops, setEligibleShops] = useState<CoffeeShop[]>(initial.eligible);
+  const [remainingShops, setRemainingShops] = useState<CoffeeShop[]>(initial.remaining);
+  const [currentMatch, setCurrentMatch] = useState<Match | null>(initial.match);
+  const [champion, setChampion] = useState<CoffeeShop | null>(initial.champion);
+  const [history, setHistory] = useState<MatchRecord[]>([]);
 
-  const initialCoffeeShops: CoffeeShop[] = [
-    {
-      id: "1",
-      name: "Proyecto Diaz Coffee",
-      image: `${import.meta.env.BASE_URL}images/proyecto-diaz-coffee.jpg`,
-      eligibilityFilter: (dateTime: Date) => {
-        const hour = dateTime.getHours();
-        const day = dateTime.getDay();
-        // Closed Sundays, open 8am-3pm other days
-        if (day === 0) return false; // Sunday
-        return hour >= 8 && hour < 15;
-      },
-    },
-    {
-      id: "2",
-      name: "Mother Tongue Coffee",
-      image: `${import.meta.env.BASE_URL}images/mother-tongue-coffee.jpg`,
-    },
-    {
-      id: "3",
-      name: "Crown Coffee",
-      image: `${import.meta.env.BASE_URL}images/crown-coffee.jpg`,
-    },
-    {
-      id: "4",
-      name: "Timeless Coffee",
-      image: `${import.meta.env.BASE_URL}images/timeless-coffee.jpg`,
-    },
-    {
-      id: "5",
-      name: "Bicycle Coffee",
-      image: `${import.meta.env.BASE_URL}images/bicycle-coffee.jpg`,
-    },
-    {
-      id: "6",
-      name: "Pizzaiolo",
-      image: `${import.meta.env.BASE_URL}images/pizzaiolo.jpg`,
-      eligibilityFilter: (dateTime: Date) => {
-        const hour = dateTime.getHours();
-        const day = dateTime.getDay();
-        // Open Wed-Sun 8am-12pm
-        if (day < 3) return false; // Monday, Tuesday
-        return hour >= 8 && hour < 12; // 8am-12pm
-      },
-    },
-    {
-      id: "7",
-      name: "Third Culture Berkeley",
-      image: `${import.meta.env.BASE_URL}images/third-culture-berkeley.jpg`,
-    },
-    {
-      id: "8",
-      name: "Xochi the Dog Cafe",
-      image: `${import.meta.env.BASE_URL}images/xochi-dog-cafe.jpg`,
-    },
-    {
-      id: "9",
-      name: "Starter Bakery",
-      image: `${import.meta.env.BASE_URL}images/starter-bakery.jpg`,
-    },
-    {
-      id: "10",
-      name: "Haddon Hill Cafe",
-      image: `${import.meta.env.BASE_URL}images/haddon-hill-cafe.jpg`,
-    },
-  ];
-
-  const filterEligibleShops = (
-    shops: CoffeeShop[],
-    dateTime: Date,
-  ): CoffeeShop[] => {
-    return shops.filter((shop) => {
-      // If no eligibility filter is provided, shop is always eligible
-      if (!shop.eligibilityFilter) return true;
-      // Otherwise, use the shop's custom eligibility function
-      return shop.eligibilityFilter(dateTime);
-    });
-  };
-
-  const createNextMatch = (shops: CoffeeShop[]): Match | null => {
-    if (shops.length < 2) return null;
-
-    // Randomly select two different coffee shops
-    const shuffledShops = [...shops].sort(() => Math.random() - 0.5);
-
-    return {
-      id: `match-${Date.now()}`,
-      shop1: shuffledShops[0],
-      shop2: shuffledShops[1],
-    };
-  };
-
-  useEffect(() => {
-    const now = new Date();
-    const eligibleShops = filterEligibleShops(initialCoffeeShops, now);
-    setRemainingShops(eligibleShops);
-    const firstMatch = createNextMatch(eligibleShops);
-    setCurrentMatch(firstMatch);
+  const startTournament = useCallback((showAll: boolean) => {
+    const next = initTournamentState(showAll);
+    setEligibleShops(next.eligible);
+    setRemainingShops(next.remaining);
+    setChampion(next.champion);
+    setCurrentMatch(next.match);
+    setHistory([]);
   }, []);
 
-  const handleVote = (winnerId: string) => {
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Coffee Tournament";
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
+  const handleVote = useCallback(
+    (winnerId: string) => {
+      if (!currentMatch) return;
+      const winner =
+        currentMatch.shop1.id === winnerId ? currentMatch.shop1 : currentMatch.shop2;
+      const loser =
+        winner.id === currentMatch.shop1.id ? currentMatch.shop2 : currentMatch.shop1;
+
+      const updated = remainingShops.filter((s) => s.id !== loser.id);
+      setHistory((prev) => [...prev, { round: prev.length + 1, winner, loser }]);
+      setRemainingShops(updated);
+
+      if (updated.length === 1) {
+        setChampion(updated[0]);
+        setCurrentMatch(null);
+      } else {
+        setCurrentMatch(createNextMatch(updated));
+      }
+    },
+    [currentMatch, remainingShops],
+  );
+
+  useEffect(() => {
     if (!currentMatch) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === "1") handleVote(currentMatch.shop1.id);
+      if (e.key === "2") handleVote(currentMatch.shop2.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [currentMatch, handleVote]);
 
-    setSelectedWinnerId(winnerId);
-    setShowAnimation(true);
-  };
-
-  const handleAnimationComplete = () => {
-    if (!currentMatch || !selectedWinnerId) return;
-
-    const winner =
-      currentMatch.shop1.id === selectedWinnerId
-        ? currentMatch.shop1
-        : currentMatch.shop2;
-
-    // Remove only the loser from remaining shops
-    const loser = winner.id === currentMatch.shop1.id ? currentMatch.shop2 : currentMatch.shop1;
-    const updatedShops = remainingShops.filter(
-      (shop) => shop.id !== loser.id
-    );
-
-    setRemainingShops(updatedShops);
-
-    // Check if we have a champion
-    if (updatedShops.length === 1) {
-      setChampion(updatedShops[0]);
-      setTournamentComplete(true);
-      setCurrentMatch(null);
-      setShowAnimation(false);
-      return;
-    }
-
-    // Create next match
-    const nextMatch = createNextMatch(updatedShops);
-    setCurrentMatch(nextMatch);
-    setShowAnimation(false);
-    setSelectedWinnerId(null);
-  };
-
-  const resetTournament = () => {
-    const now = new Date();
-    const eligibleShops = filterEligibleShops(initialCoffeeShops, now);
-    setRemainingShops(eligibleShops);
-    const firstMatch = createNextMatch(eligibleShops);
-    setCurrentMatch(firstMatch);
-    setChampion(null);
-    setTournamentComplete(false);
-  };
-
-  if (tournamentComplete && champion) {
-    return (
-      <div className="min-h-screen bg-linear-to-br from-stone-50 to-neutral-100 p-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-6">
-            <Link to="/">
-              <Button 
-                variant="outline" 
-                className="mb-4 border-stone-500 text-stone-600 hover:bg-stone-500 hover:text-white"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Home
-              </Button>
-            </Link>
-          </div>
-
-          <TournamentHeader
-            title="🏆 Tournament Complete!"
-            subtitle="We have a champion!"
-          />
-
-          <Card className="p-8 text-center bg-linear-to-br from-stone-100 to-neutral-50">
-            <div className="max-w-md mx-auto">
-              <h2 className="text-3xl font-bold text-stone-800 mb-6">
-                Champion
-              </h2>
-              <img
-                src={champion.image}
-                alt={champion.name}
-                className="w-full h-48 object-cover rounded-lg mb-4"
-              />
-              <h3 className="text-2xl font-bold text-stone-700 mb-6">
-                {champion.name}
-              </h3>
-              <Button
-                onClick={resetTournament}
-                className="bg-stone-600 hover:bg-stone-700 text-white px-8 py-3"
-              >
-                Start New Tournament
-              </Button>
-            </div>
-          </Card>
-        </div>
-      </div>
-    );
+  const totalMatches = Math.max(0, eligibleShops.length - 1);
+  const winsByShop = new Map<string, number>();
+  const eliminatedBy = new Map<string, string>();
+  for (const record of history) {
+    winsByShop.set(record.winner.id, (winsByShop.get(record.winner.id) ?? 0) + 1);
+    eliminatedBy.set(record.loser.id, record.winner.name);
   }
+  const excludedShops = initialCoffeeShops.filter(
+    (s) => !eligibleShops.some((e) => e.id === s.id),
+  );
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-stone-50 to-neutral-100 p-4">
-      {showAnimation && (
-        <VotingAnimation onComplete={handleAnimationComplete} />
-      )}
-
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <Link to="/">
-            <Button 
-              variant="outline" 
-              className="mb-4 border-stone-500 text-stone-600 hover:bg-stone-500 hover:text-white"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
-          </Link>
-        </div>
-
-        <TournamentHeader />
-
-        {currentMatch && (
-          <div className="space-y-6">
-            <div className="text-center">
-              <p className="text-stone-600 text-lg mb-4">
-                {remainingShops.length} coffee shops remaining
-              </p>
-            </div>
-
-            <Card className="p-6 bg-linear-to-br from-stone-50 to-neutral-50">
-              <div className="space-y-4">
-                <h3 className="text-center font-semibold text-stone-700 mb-4 text-xl">
-                  Choose your favorite
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <CoffeeShopCard
-                    coffeeShop={currentMatch.shop1}
-                    onVote={() => handleVote(currentMatch.shop1.id)}
-                    showVoteButton={true}
-                  />
-
-                  <div className="flex items-center justify-center sm:hidden">
-                    <div className="text-stone-500 font-bold text-xl">VS</div>
-                  </div>
-
-                  <CoffeeShopCard
-                    coffeeShop={currentMatch.shop2}
-                    onVote={() => handleVote(currentMatch.shop2.id)}
-                    showVoteButton={true}
-                  />
-                </div>
-
-                <div className="hidden sm:flex items-center justify-center">
-                  <div className="text-stone-500 font-bold text-xl">VS</div>
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        <div className="mt-8 text-center">
-          <Button
-            onClick={resetTournament}
-            variant="outline"
-            className="border-stone-500 text-stone-600 hover:bg-stone-500 hover:text-white"
+    <TuftePage
+      plate="Plate III · Pairwise Elimination"
+      title="Coffee Tournament"
+      subtitle="Single-elimination pairwise choices among open local coffee shops. Press 1 or 2 to decide without delay."
+      topRight={
+        <div className="inline-flex items-center gap-2">
+          <button
+            type="button"
+            className={`vdqi-btn vdqi-btn-subtle ${includeClosed ? "vdqi-btn-active" : ""}`}
+            onClick={() => {
+              const next = !includeClosed;
+              setIncludeClosed(next);
+              startTournament(next);
+            }}
           >
-            Reset Tournament
-          </Button>
+            {includeClosed ? "Showing all 10" : `Open now (${eligibleShops.length}/10)`}
+          </button>
+          <button
+            type="button"
+            className="vdqi-btn vdqi-btn-subtle"
+            onClick={() => startTournament(includeClosed)}
+          >
+            Restart
+          </button>
+        </div>
+      }
+      colophon={
+        <>
+          <span>Eliminates one shop per comparison ({totalMatches} total decisions to determine a winner).</span>
+          <span className="vdqi-mono">
+            {history.length}/{totalMatches} matches decided
+          </span>
+        </>
+      }
+    >
+      {/* Progress rug */}
+      <div className="mb-7">
+        <div className="flex items-baseline justify-between mb-1.5 text-[0.9rem]">
+          <span className="vdqi-kicker" style={{ margin: 0 }}>
+            {champion
+              ? "Tournament Complete"
+              : `Match ${history.length + 1} of ${totalMatches} · ${remainingShops.length} contenders remaining`}
+          </span>
+          <span className="vdqi-mono text-[0.82rem]" style={{ color: "var(--vdqi-muted)" }}>
+            {totalMatches > 0 ? Math.round((history.length / totalMatches) * 100) : 100}%
+          </span>
+        </div>
+        <div className="flex gap-1" aria-hidden="true">
+          {Array.from({ length: Math.max(1, totalMatches) }, (_, i) => (
+            <span
+              key={i}
+              className="h-[3px] flex-1"
+              style={{
+                background:
+                  i < history.length
+                    ? "var(--vdqi-ink)"
+                    : i === history.length && !champion
+                      ? "var(--vdqi-red)"
+                      : "var(--vdqi-rule)",
+              }}
+            />
+          ))}
         </div>
       </div>
-    </div>
+
+      <div className="vdqi-grid">
+        {/* Main Matchup or Champion Plate */}
+        <div>
+          {champion ? (
+            <section aria-label="Tournament champion">
+              <p className="vdqi-kicker" style={{ color: "var(--vdqi-red)" }}>
+                Champion Selected
+              </p>
+              <div className="max-w-md">
+                <CoffeeShopCard
+                  coffeeShop={{
+                    ...champion,
+                    wins: winsByShop.get(champion.id) ?? 0,
+                  }}
+                  isWinner
+                  showVoteButton={false}
+                />
+              </div>
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  className="vdqi-btn vdqi-btn-primary"
+                  onClick={() => startTournament(includeClosed)}
+                >
+                  Start New Tournament
+                </button>
+              </div>
+
+              {history.length > 0 && (
+                <div className="mt-10">
+                  <p className="vdqi-kicker">Table 1 — Decision Log</p>
+                  <table className="vdqi-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: "44px" }}>#</th>
+                        <th>Selected</th>
+                        <th>Eliminated</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.map((m) => (
+                        <tr key={m.round}>
+                          <td className="vdqi-mono" style={{ color: "var(--vdqi-muted)" }}>
+                            {String(m.round).padStart(2, "0")}
+                          </td>
+                          <td className="font-medium">{m.winner.name}</td>
+                          <td style={{ color: "var(--vdqi-muted)" }}>{m.loser.name}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          ) : currentMatch ? (
+            <section aria-label="Current head-to-head matchup">
+              <p className="vdqi-kicker">Choose Your Preference</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <CoffeeShopCard
+                  coffeeShop={{
+                    ...currentMatch.shop1,
+                    wins: winsByShop.get(currentMatch.shop1.id) ?? 0,
+                  }}
+                  hotkey="1"
+                  onVote={() => handleVote(currentMatch.shop1.id)}
+                />
+                <CoffeeShopCard
+                  coffeeShop={{
+                    ...currentMatch.shop2,
+                    wins: winsByShop.get(currentMatch.shop2.id) ?? 0,
+                  }}
+                  hotkey="2"
+                  onVote={() => handleVote(currentMatch.shop2.id)}
+                />
+              </div>
+            </section>
+          ) : (
+            <p className="italic" style={{ color: "var(--vdqi-muted)" }}>
+              Not enough eligible shops right now. Toggle “Open now” above to include all 10 shops.
+            </p>
+          )}
+        </div>
+
+        {/* Sidenote: Live Standings Table */}
+        <aside className="vdqi-sidenote">
+          <p className="vdqi-kicker">Field Standings ({eligibleShops.length})</p>
+          <table className="vdqi-table" style={{ fontSize: "0.9rem" }}>
+            <thead>
+              <tr>
+                <th>Shop</th>
+                <th className="num">W</th>
+                <th className="num">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {eligibleShops.map((shop) => {
+                const wins = winsByShop.get(shop.id) ?? 0;
+                const elimBy = eliminatedBy.get(shop.id);
+                const isChamp = champion?.id === shop.id;
+                const inMatch =
+                  currentMatch?.shop1.id === shop.id || currentMatch?.shop2.id === shop.id;
+                return (
+                  <tr key={shop.id}>
+                    <td
+                      style={{
+                        color: elimBy ? "var(--vdqi-muted)" : "var(--vdqi-ink)",
+                        textDecoration: elimBy ? "line-through" : "none",
+                        fontWeight: isChamp || inMatch ? 600 : 400,
+                      }}
+                    >
+                      {shop.name}
+                    </td>
+                    <td className="num vdqi-mono" style={{ color: "var(--vdqi-ink-2)" }}>
+                      {wins}
+                    </td>
+                    <td
+                      className="num text-[0.82rem]"
+                      style={{
+                        color: isChamp
+                          ? "var(--vdqi-red)"
+                          : inMatch
+                            ? "var(--vdqi-blue)"
+                            : "var(--vdqi-muted)",
+                      }}
+                    >
+                      {isChamp ? "Winner" : elimBy ? "Out" : inMatch ? "Current" : "Active"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {excludedShops.length > 0 && (
+            <div className="mt-5">
+              <p className="vdqi-kicker">Excluded by Opening Hours</p>
+              <ul className="m-0 p-0 list-none space-y-1 text-[0.88rem]" style={{ color: "var(--vdqi-muted)" }}>
+                {excludedShops.map((shop) => (
+                  <li key={shop.id}>
+                    {shop.name} — <span className="italic">{shop.hoursNote}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </TuftePage>
   );
 };
 
