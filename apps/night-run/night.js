@@ -42,19 +42,23 @@ function renderMarket() {
   }).join("");
 }
 
+function stationButtons() {
+  return stations.map(({ name, line, color }, i) => {
+    const here = game.station === i;
+    return `<button class="station" data-station="${i}" ${here ? 'disabled aria-current="location"' : ""}>
+      <span class="line" style="--line:${color}">${line}</span>${name}
+      ${here ? '<span class="here">Here</span>' : '<span class="arrow"></span>'}
+    </button>`;
+  }).join("");
+}
+
 function renderSubway() {
   const last = game.night === nights;
   byId("time").textContent = last ? "Last night" : "+1 night";
+  byId("ride").innerHTML = sprite("train") + (last ? "Settle up" : "Subway <small>+1 night</small>");
   byId("stations").innerHTML = last ?
     `<div class="last"><p>Last train’s gone. Sell your stash and settle up with Vic.</p>
-      <button class="primary" id="settle">Settle up</button></div>` :
-    stations.map(({ name, line, color }, i) => {
-      const here = game.station === i;
-      return `<button class="station" data-station="${i}" ${here ? 'disabled aria-current="location"' : ""}>
-        <span class="line" style="--line:${color}">${line}</span>${name}
-        ${here ? '<span class="here">Here</span>' : '<span class="arrow"></span>'}
-      </button>`;
-    }).join("");
+      <button class="primary" id="settle">Settle up</button></div>` : stationButtons();
 }
 
 function renderWire() {
@@ -62,7 +66,7 @@ function renderWire() {
   const tip = game.tip;
   const wire = byId("tip");
   if (tip) {
-    wire.textContent = `${stations[tip.station].name} pays ${money(tip.price)} for ${goods[tip.item].name} tomorrow.`;
+    wire.textContent = `Tomorrow in ${stations[tip.station].name} · ${goods[tip.item].name} ${money(tip.price)}`;
   } else if (game.night === nights) {
     wire.textContent = "Settle up to sell everything at tonight’s prices and pay your debt.";
   } else if (game.debt) {
@@ -136,7 +140,7 @@ function order(action, item) {
     <label for="quantity">${loan ? "Amount ($)" : "Quantity"} · Max ${max.toLocaleString("en-US")}</label>
     <div class="quantity">
       <button type="button" data-step="-1" aria-label="Decrease">−</button>
-      <input id="quantity" type="number" inputmode="numeric" min="1" max="${max}" value="${max ? 1 : 0}" required>
+      <input id="quantity" type="number" inputmode="numeric" enterkeyhint="done" min="1" max="${max}" value="${max ? 1 : 0}" required>
       <button type="button" data-step="1" aria-label="Increase">+</button>
       <button type="button" id="max">Max</button>
     </div>
@@ -172,11 +176,15 @@ function order(action, item) {
     update();
   };
   preview();
-  if (max) {
+  if (!max) {
+    for (const control of form.elements) control.disabled = true;
+  } else if (matchMedia("(pointer: coarse)").matches) {
+    input.onfocus = () => requestAnimationFrame(() => {
+      if (document.activeElement === input) input.select();
+    });
+  } else {
     input.focus();
     input.select();
-  } else {
-    for (const control of form.elements) control.disabled = true;
   }
 }
 
@@ -240,17 +248,28 @@ function history() {
   }
 }
 
-byId("goods").onclick = event => {
-  const button = event.target.closest("button");
-  if (button) order(button.dataset.action, Number(button.dataset.item));
-};
-byId("stations").onclick = event => {
+function chooseStation(event) {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.id === "settle") return confirmSettlement();
   travel(game, Number(button.dataset.station));
   update();
   document.querySelector(".stats").scrollIntoView({ block: "nearest" });
+}
+
+byId("goods").onclick = event => {
+  const button = event.target.closest("button");
+  if (button) order(button.dataset.action, Number(button.dataset.item));
+};
+byId("stations").onclick = chooseStation;
+byId("ride").onclick = () => {
+  if (game.night === nights) return confirmSettlement();
+  show(sprite("train") + "Subway · +1 night", `
+    <p class="travel-tip"></p>
+    <div class="routes">${stationButtons()}</div>
+  `);
+  dialog.querySelector(".travel-tip").textContent = byId("tip").textContent;
+  dialog.querySelector(".routes").onclick = chooseStation;
 };
 byId("loan").onclick = () => order(game.debt ? "repay" : "borrow");
 byId("help").onclick = showHelp;
