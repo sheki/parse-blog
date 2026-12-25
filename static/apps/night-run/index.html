@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0d0e25">
   <title>Night Run · New York City, 1984</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff8651' d='M1 2h4l6 8V2h4v12h-4L5 7v7H1z'/%3E%3C/svg%3E">
@@ -55,14 +55,15 @@
         </div>
         <div id="stations"></div>
         <div class="loan">
-          <button id="loan"><i class="sprite shark"></i>Loan shark</button>
+          <button id="ride" aria-haspopup="dialog"></button>
+          <button id="loan" aria-haspopup="dialog"><i class="sprite shark"></i>Loan shark</button>
         </div>
       </section>
     </div>
     <section class="panel wire" aria-labelledby="wire-title">
       <div class="wire-top">
         <h2 id="wire-title"><i class="sprite radio"></i>Street wire</h2>
-        <button id="history">View log <span class="arrow"></span></button>
+        <button id="history"><i class="sprite radio"></i>View log <span class="arrow"></span></button>
       </div>
       <div aria-live="polite" aria-atomic="true">
         <p id="message"></p>

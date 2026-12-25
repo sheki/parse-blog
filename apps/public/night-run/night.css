@@ -34,7 +34,7 @@ body {
   color: var(--ink);
   font: 500 16px/1.5 Plex, monospace;
   background: radial-gradient(ellipse at 50% 180px, #21182f, transparent 72%);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 h1, h2, h3, p, ol { margin: 0; }
@@ -270,7 +270,7 @@ tbody th { font-size: 17px; }
 .above { border-bottom: 8px solid var(--mint); }
 .below { border-top: 8px solid var(--red); }
 .actions { justify-content: center; gap: 10px; }
-.actions button, .primary, .secondary, #loan, .quantity button, .tabs button {
+.actions button, .primary, .secondary, .loan button, .quantity button, .tabs button {
   text-transform: uppercase;
   font: 21px/1 Jersey, monospace;
   letter-spacing: .04em;
@@ -333,6 +333,7 @@ tbody th { font-size: 17px; }
   clip-path: polygon(0 0,40% 0,40% 20%,70% 20%,70% 40%,100% 40%,100% 60%,70% 60%,70% 80%,40% 80%,40% 100%,0 100%,0 80%,30% 80%,30% 60%,60% 60%,60% 40%,30% 40%,30% 20%,0 20%);
 }
 .loan { padding: 15px var(--inset); }
+#ride { display: none; }
 #loan {
   height: 42px;
   width: 100%;
@@ -358,6 +359,7 @@ tbody th { font-size: 17px; }
   height: 30px;
 }
 #history:hover { color: white; }
+#history .radio { display: none; }
 #history .arrow { transform: scale(.75); }
 .wire p { display: flex; gap: 10px; line-height: 1.65; }
 .wire p::before { content: ">"; color: #b39bff; }
@@ -370,6 +372,7 @@ dialog {
   max-width: none;
   max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
   color: var(--ink);
   border-color: #645f8c;
@@ -422,6 +425,14 @@ input:invalid:enabled { border-color: var(--red); }
 #log li { display: flex; align-items: baseline; gap: 12px; }
 #log li + li { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line); }
 #log span { color: var(--gold); }
+.content .travel-tip { font-size: 14px; color: var(--gold); }
+.routes {
+  display: grid;
+  margin: 14px calc(-1 * var(--inset)) calc(-1 * var(--inset));
+  border-top: 1px solid var(--line);
+}
+.routes .station { min-height: 52px; }
+.routes .station:last-child { border-bottom: 0; }
 
 @media (min-width: 801px) {
   :root {
@@ -465,7 +476,7 @@ input:invalid:enabled { border-color: var(--red); }
   .brand p::before, .brand p::after { width: 25px; }
 }
 @media (max-width: 800px) {
-  :root { --gap: 12px; --row: 50px; --height: 158px; }
+  :root { --gap: 12px; --height: 158px; }
   .wrap { width: min(96%, 650px); }
   .sky { --sky-width: 1420px; }
   nav { gap: 6px; margin-top: 12px; }
@@ -483,21 +494,20 @@ input:invalid:enabled { border-color: var(--red); }
   .heading { height: 49px; }
   #stations { display: grid; grid-template-columns: 1fr 1fr; }
   .station { min-height: 51px; }
-  .station:nth-child(odd) { border-right: 1px solid var(--line); }
+  #stations .station:nth-child(odd) { border-right: 1px solid var(--line); }
   .loan { padding-block: 12px; }
   #stations .last { grid-column: span 2; }
-  .wire { font-size: 14px; padding-block: 9px 11px; }
+  .wire { font-size: 14px; }
   thead { height: 33px; }
-  .actions button { height: 36px; }
 }
 @media (max-width: 600px) {
-  :root { --inset: 12px; --height: 134px; --gap: 10px; }
-  .sky { --sky-width: 1210px; --sky-shift: 25px; }
-  .brand { margin-top: 28px; width: min(60%, 254px); }
+  :root { --inset: 12px; --height: 120px; --gap: 9px; }
+  .sky { --sky-width: 1100px; --sky-shift: 23px; }
+  .brand { margin-top: 20px; width: min(60%, 254px); }
   .brand p { letter-spacing: .12em; gap: 7px; }
-  nav button, #restart { width: 34px; height: 34px; padding: 0; }
+  nav button, #restart { width: 44px; padding: 0; }
   #help span + span { position: absolute; clip-path: inset(50%); }
-  .stats { padding: 9px 0; grid-template-columns: 1fr 1.25fr 1.25fr 1fr 1.22fr; }
+  .stats { grid-template-columns: 1fr 1.32fr 1.18fr 1fr 1.22fr; }
   .stats span, thead, .here { font-size: 10px; letter-spacing: .04em; }
   .stats strong { font-size: clamp(19px, 5.8vw, 27px); line-height: 23px; letter-spacing: 0; }
   .stats small { font-size: .8em; }
@@ -515,17 +525,18 @@ input:invalid:enabled { border-color: var(--red); }
   :is(th, td):last-child { width: 34%; }
   .price { gap: 4px; }
   .trend { border-left-width: 4px; border-right-width: 4px; }
-  .actions { gap: 5px; }
-  .actions button { width: clamp(44px, 12vw, 58px); font-size: 19px; }
+  .actions { gap: 6px; }
+  .actions button { width: clamp(44px, 12vw, 58px); font-size: 20px; }
   .station { gap: 8px; }
   .line { width: 23px; height: 23px; font-size: 14px; }
   .wire { font-size: 13px; }
   .wire p { line-height: 1.5; gap: 7px; }
   #tip { margin-top: 4px; }
-  .content { padding: 18px; }
+  .content { --inset: 18px; }
+  .routes .station { font-size: 16px; gap: 12px; }
 }
 @media (max-width: 400px) {
-  :root { --inset: 9px; --row: 47px; }
+  :root { --inset: 9px; }
   th:first-child { width: 31%; }
   .brand p { letter-spacing: .08em; }
   .brand p::before, .brand p::after { display: none; }
@@ -533,14 +544,109 @@ input:invalid:enabled { border-color: var(--red); }
   tbody .sprite { --size: 23px; }
   .station, tbody th div { gap: 5px; }
   .location { font-size: 12px; }
-  .actions { gap: 4px; }
 }
 @media (max-width: 355px) {
   :root { --inset: 6px; }
+  .sky { --sky-shift: 13px; }
   tbody th, tbody, .station { font-size: 12px; }
   tbody .sprite { --size: 19px; }
-  .actions button { width: 39px; }
+  .actions { gap: 4px; }
   h2 { font-size: 21px; }
   .stats strong { font-size: 17px; }
   .heart { --size: 11px; }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  :root { --row: 52px; }
+  .actions button, nav button, #history, .heading .close, .quantity button, .tabs button, #loan {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .heading .close { margin-right: -5px; }
+  dialog .heading { min-height: 46px; }
+  .wire { padding-block: 3px 11px; }
+  .wire-top { margin-bottom: 1px; }
+  .station { min-height: 44px; }
+}
+@media (max-width: 600px), (max-width: 800px) and (max-height: 600px) {
+  html { scroll-padding-bottom: 80px; }
+  .market button { scroll-margin-top: 72px; }
+  main.wrap { padding-bottom: var(--gap); }
+  .stats { position: sticky; top: 0; z-index: 1; }
+  .subway {
+    grid-row: 3;
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: #090b18;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .subway .heading, #stations { display: none; }
+  .loan {
+    display: flex;
+    gap: 9px;
+    padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+  }
+  #ride, #loan {
+    gap: 6px;
+    height: 51px;
+    width: auto;
+    flex: 1;
+    font-size: 21px;
+  }
+  #ride {
+    display: inline-flex;
+    flex: 1.2;
+    color: #e5d5ff;
+    background: #30264f;
+    border: 1px solid #9876df;
+    box-shadow: inset 0 -2px #503d81;
+  }
+  #ride .sprite { --size: 24px; }
+  #ride small { font: 500 11px Plex, monospace; letter-spacing: 0; }
+  .heading { height: 46px; }
+  thead { height: 28px; }
+  .stats { padding-block: 8px; }
+  dialog { max-height: calc(100dvh - 26px); }
+  dialog h2 { font-size: 24px; }
+}
+@media (max-width: 600px) and (max-height: 780px) {
+  :root { --height: clamp(90px, 14dvh, 118px); --row: 50px; --gap: 6px; }
+  .brand { margin-top: 13px; }
+  .sky { --sky-width: 950px; }
+  .stats { padding-block: 6px; }
+  .heading { height: 40px; }
+  .wire { display: flex; align-items: center; gap: 6px; padding-block: 6px; }
+  .wire-top { align-self: stretch; border-right: 1px solid var(--line); padding-right: 6px; }
+  .wire h2, #history .arrow { display: none; }
+  #history { flex-direction: column; gap: 2px; font-size: 10px; height: 100%; white-space: nowrap; }
+  #history .radio { display: block; --size: 24px; }
+  .wire p { line-height: 1.35; gap: 4px; letter-spacing: -.2px; }
+  .loan { padding-block: 2px max(2px, env(safe-area-inset-bottom)); }
+  #ride, #loan { height: 47px; }
+}
+@media (max-height: 510px) {
+  dialog .content { --inset: 12px; font-size: 14px; }
+  .summary + .summary, .summary + p { margin-top: 4px; }
+  .quantity, .tabs { margin-bottom: 9px; }
+  form { margin-top: 9px; padding-top: 9px; }
+  .primary, .secondary { margin-top: 10px; }
+}
+@media (min-width: 420px) and (max-height: 510px) {
+  .routes { grid-template-columns: 1fr 1fr; }
+  .routes .station { font-size: 13px; padding-inline: 8px; gap: 6px; }
+  .routes .station:nth-child(odd) { border-right: 1px solid var(--line); }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  :root { --height: 90px; --gap: 6px; }
+  .sky { --sky-width: 950px; }
+  .brand { width: 192px; margin-top: 12px; }
+  .brand p { font-size: 15px; letter-spacing: .08em; }
+  .brand p::before, .brand p::after { display: none; }
+  .stats { padding-block: 5px; }
+  .stats strong { font-size: 24px; line-height: 22px; }
+  #health { height: 22px; }
+  .heading { height: 40px; }
+  thead { height: 27px; }
 }
