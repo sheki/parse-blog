@@ -9,6 +9,7 @@ interface AppEntry {
   description: string;
   scope: string;
   path: string;
+  standalone?: boolean;
   glyph: ReactNode;
 }
 
@@ -139,19 +140,40 @@ const apps: AppEntry[] = [
       </svg>
     ),
   },
+  {
+    id: "night-run",
+    plate: "VI",
+    title: "Night Run",
+    description:
+      "Trade across New York City in 1984. Ride the subway, follow market tips, and pay off a loan shark to save your club.",
+    scope: "30 nights · 6 stops",
+    path: "/night-run/index.html",
+    standalone: true,
+    glyph: (
+      <svg viewBox="0 0 96 26" width="96" height="26" aria-hidden="true">
+        <path d="M4 14H92" stroke="#b5afa0" strokeDasharray="2 2" />
+        <path
+          d="M4 19H14V9H24V13H34V21H44V16H54V5H64V11H74V7H84V4H92"
+          fill="none"
+          stroke="#2c5e44"
+          strokeWidth="1.5"
+        />
+      </svg>
+    ),
+  },
 ];
 
 const HomePage = () => {
   return (
     <TuftePage
       showBack={false}
-      plate="5 Instruments"
+      plate="6 Instruments"
       title="App Collection"
       subtitle="Small interactive instruments arranged for direct reading, high data density, and minimal non-data ink."
       colophon={
         <>
           <span>Every plate preserves full client-side state and audio/local storage behavior.</span>
-          <span className="vdqi-mono">Plates I–V</span>
+          <span className="vdqi-mono">Plates I–VI</span>
         </>
       }
     >
@@ -177,7 +199,7 @@ const HomePage = () => {
                     {app.plate}
                   </td>
                   <td>
-                    <Link to={app.path} className="block py-1">
+                    <Link to={app.path} reloadDocument={app.standalone} className="block py-1">
                       <span
                         className="block text-[1.22rem] leading-snug font-medium group-hover:underline"
                         style={{ textUnderlineOffset: "3px" }}
@@ -193,7 +215,13 @@ const HomePage = () => {
                     </Link>
                   </td>
                   <td>
-                    <Link to={app.path} tabIndex={-1} aria-hidden="true" className="inline-block">
+                    <Link
+                      to={app.path}
+                      reloadDocument={app.standalone}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="inline-block"
+                    >
                       {app.glyph}
                     </Link>
                   </td>
@@ -221,8 +249,8 @@ const HomePage = () => {
           <p className="vdqi-kicker">Reading the Miniatures</p>
           <p style={{ margin: 0 }}>
             The small graphic beside each entry depicts its underlying quantitative structure—a
-            planar room graph, 21-day cycle rug, elimination tree, opposing bus timetable, and
-            ten-slot interval strip.
+            planar room graph, 21-day cycle rug, elimination tree, opposing bus timetable,
+            ten-slot interval strip, or street price chart.
           </p>
         </aside>
       </div>

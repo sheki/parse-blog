@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0e25">
+  <title>Night Run · New York City, 1984</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff8651' d='M1 2h4l6 8V2h4v12h-4L5 7v7H1z'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="jersey.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="plex.woff2" crossorigin>
+  <link rel="stylesheet" href="night.css">
+</head>
+<body>
+  <header class="sky">
+    <div class="bridge" aria-hidden="true"></div>
+    <div class="wrap masthead">
+      <div class="brand">
+        <h1><img src="logo.png" alt="Night Run"></h1>
+        <p>New York City <span>★</span> 1984</p>
+      </div>
+      <nav aria-label="Game controls">
+        <button id="help"><span class="question">?</span><span>How to play</span></button>
+        <button id="restart" aria-label="New game" title="New game">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h2v2h1V3h2V2h5v1h2v2h1v2h1v4h-1v2h-2v1h-2v1H6v-1H4v-1H3v-2h2v1h2v1h3v-1h2v-2h1V7h-1V6h-1V5h-1V4H7v1H5v1h2v2H1z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to play Night Run.</noscript>
+    <section class="panel stats" aria-label="Run status">
+      <div><i class="sprite calendar"></i><div><span>Night</span><strong id="night"></strong></div></div>
+      <div><i class="sprite cash"></i><div><span>Cash</span><strong id="cash"></strong></div></div>
+      <div><i class="sprite coins"></i><div><span>Debt</span><strong id="debt"></strong></div></div>
+      <div><i class="sprite bag"></i><div><span>Stash</span><strong id="stash"></strong></div></div>
+      <div><div><span>Health</span><strong id="health" role="img"></strong></div></div>
+    </section>
+    <div class="board">
+      <section class="panel market" aria-labelledby="market-title">
+        <div class="heading">
+          <h2 id="market-title"><i class="sprite shop"></i>Street market</h2>
+          <span class="location"><i class="sprite pin"></i><span id="location"></span></span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Product</th><th>Price</th><th>Owned</th><th>Trade</th>
+          </tr></thead>
+          <tbody id="goods"></tbody>
+        </table>
+      </section>
+      <section class="panel subway" aria-labelledby="subway-title">
+        <div class="heading">
+          <h2 id="subway-title"><i class="sprite train"></i>Subway</h2>
+          <span id="time">+1 night</span>
+        </div>
+        <div id="stations"></div>
+        <div class="loan">
+          <button id="loan"><i class="sprite shark"></i>Loan shark</button>
+        </div>
+      </section>
+    </div>
+    <section class="panel wire" aria-labelledby="wire-title">
+      <div class="wire-top">
+        <h2 id="wire-title"><i class="sprite radio"></i>Street wire</h2>
+        <button id="history">View log <span class="arrow"></span></button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="message"></p>
+        <p id="tip"></p>
+      </div>
+    </section>
+    <p hidden id="storage-error">Local saving is unavailable. Keep this tab open to continue your run.</p>
+  </main>
+  <dialog aria-labelledby="dialog-title" id="dialog"></dialog>
+  <script type="module" src="night.js"></script>
+</body>
+</html>
